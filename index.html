@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nooru — Bot, Minijuego y Episodios</title>
+  <title>Nooru — Bot, Memoria Miraculous y Episodios</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
 
@@ -25,14 +25,14 @@
     }
 
     .card {
-      background: rgba(25, 14, 48, 0.88);
+      background: rgba(25, 14, 48, 0.9);
       border: 1px solid rgba(216, 180, 254, 0.35);
       border-radius: 26px;
       padding: 26px 20px;
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
     }
 
     .top-bar {
@@ -40,7 +40,7 @@
       align-items: center;
       justify-content: center;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .avatar {
@@ -104,44 +104,101 @@
       border-radius: 14px;
     }
 
-    /* Minijuego */
-    .game-hud {
+    /* Memoria Miraculous */
+    .mem-hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
-    }
-
-    .arena {
-      position: relative;
-      width: 100%;
-      height: 240px;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(216, 180, 254, 0.25);
-      border-radius: 16px;
-      overflow: hidden;
-    }
-
-    .target {
-      position: absolute;
-      font-size: 34px;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.1s;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      flex-wrap: wrap;
     }
 
     .small-btn {
       padding: 7px 12px;
       border: none;
       border-radius: 10px;
-      background: #a855f7;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
       color: #fff;
       font-weight: 700;
       cursor: pointer;
     }
 
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .mem-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(216, 180, 254, 0.25);
+      border-radius: 14px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 6px 4px;
+      text-align: center;
+      transition: transform 0.2s, background 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+
+    .mem-card:hover { transform: translateY(-2px); }
+
+    .mem-card .face { font-size: 24px; line-height: 1.1; }
+    .mem-card .name { font-size: 0.7rem; color: #f3e8ff; margin-top: 3px; font-weight: 600; }
+
+    .mem-card:not(.revealed):not(.matched) .face,
+    .mem-card:not(.revealed):not(.matched) .name {
+      display: none;
+    }
+
+    .mem-card:not(.revealed):not(.matched)::before {
+      content: "🦋";
+      font-size: 22px;
+      opacity: 0.65;
+    }
+
+    .mem-card.revealed {
+      background: rgba(168, 85, 247, 0.25);
+      border-color: #e879f9;
+    }
+
+    .mem-card.matched {
+      background: rgba(37, 211, 102, 0.2);
+      border-color: #25D366;
+      cursor: default;
+    }
+
+    .mem-msg {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #f9a8d4;
+      min-height: 20px;
+      text-align: center;
+    }
+
     /* Episodios */
+    .ep-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .show-link {
+      font-size: 0.82rem;
+      color: #f472b6;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
     .ep-buttons {
       display: flex;
       flex-wrap: wrap;
@@ -157,6 +214,11 @@
       color: #fff;
       font-size: 0.82rem;
       cursor: pointer;
+    }
+
+    .ep-btn.active {
+      background: #9333ea;
+      border-color: #d8b4fe;
     }
 
     .video-box {
@@ -175,6 +237,13 @@
       height: 100%;
       border: 0;
     }
+
+    .ep-note {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #c4b5fd;
+      line-height: 1.35;
+    }
   </style>
 </head>
 <body>
@@ -183,7 +252,7 @@
       <div class="avatar">🦋</div>
       <div>
         <h1>Nooru</h1>
-        <p class="sub">Bot de WhatsApp • Minijuegos • Episodios</p>
+        <p class="sub">Bot de WhatsApp • Memoria Miraculous • Episodios</p>
       </div>
     </div>
 
@@ -203,23 +272,32 @@
     </div>
 
     <div class="panel" id="panel-game">
-      <div class="game-hud">
-        <span>Puntos: <b id="score">0</b> | Tiempo: <b id="time">15</b>s</span>
-        <button class="small-btn" id="startGame" type="button">Jugar</button>
+      <div class="mem-hud">
+        <span>Parejas: <b id="pairs">0/6</b> • Intentos: <b id="moves">0</b> • Tiempo: <b id="sec">0</b>s</span>
+        <button class="small-btn" id="resetMem" type="button">Reiniciar</button>
       </div>
-      <div class="arena" id="arena">
-        <span class="target" id="target" style="left:45%; top:40%;">🦋</span>
-      </div>
+      <div class="mem-grid" id="memGrid"></div>
+      <p class="mem-msg" id="memMsg">Encuentra las 6 parejas de Miraculous.</p>
     </div>
 
     <div class="panel" id="panel-eps">
+      <div class="ep-top">
+        <span style="font-size:0.84rem; color:#e9d5ff;">Temporadas 1–3 (YouTube)</span>
+        <a class="show-link" href="https://www.youtube.com/show/VLPLbCgE0_pNBZM?sbp=QAE%253D" target="_blank" rel="noopener noreferrer">
+          Ver catálogo completo en YouTube ↗
+        </a>
+      </div>
       <div class="ep-buttons">
-        <button class="ep-btn" data-vid="ID_EPISODIO_1">Episodio 1</button>
-        <button class="ep-btn" data-vid="ID_EPISODIO_2">Episodio 2</button>
+        <button class="ep-btn active" data-vid="ID_VIDEO_1">Ep. 1</button>
+        <button class="ep-btn" data-vid="ID_VIDEO_2">Ep. 2</button>
+        <button class="ep-btn" data-vid="ID_VIDEO_3">Ep. 3</button>
       </div>
       <div class="video-box">
-        <iframe id="ytPlayer" src="https://www.youtube.com/embed/ID_EPISODIO_1" allowfullscreen></iframe>
+        <iframe id="ytPlayer" src="https://www.youtube.com/embed/ID_VIDEO_1" allowfullscreen></iframe>
       </div>
+      <p class="ep-note">
+        Cambia <b>ID_VIDEO_1</b>, <b>ID_VIDEO_2</b> y <b>ID_VIDEO_3</b> por los IDs de cada capítulo público. Si algún video no reproduce incrustado, usa el enlace de arriba para abrirlo en YouTube.
+      </p>
     </div>
   </div>
 
@@ -233,45 +311,106 @@
       });
     });
 
-    let score = 0, timeLeft = 15, timer = null, playing = false;
-    const scoreEl = document.getElementById('score');
-    const timeEl = document.getElementById('time');
-    const target = document.getElementById('target');
-    const arena = document.getElementById('arena');
+    const characters = [
+      { id: 'nooru', emoji: '🦋', name: 'Nooru' },
+      { id: 'ladybug', emoji: '🐞', name: 'Ladybug' },
+      { id: 'catnoir', emoji: '🐱', name: 'Cat Noir' },
+      { id: 'tikki', emoji: '🔴', name: 'Tikki' },
+      { id: 'plagg', emoji: '🧀', name: 'Plagg' },
+      { id: 'hawkmoth', emoji: '🎭', name: 'Hawk Moth' }
+    ];
 
-    function moveTarget() {
-      const maxX = arena.clientWidth - 44;
-      const maxY = arena.clientHeight - 44;
-      target.style.left = Math.max(0, Math.floor(Math.random() * maxX)) + 'px';
-      target.style.top = Math.max(0, Math.floor(Math.random() * maxY)) + 'px';
+    const memGrid = document.getElementById('memGrid');
+    const pairsEl = document.getElementById('pairs');
+    const movesEl = document.getElementById('moves');
+    const secEl = document.getElementById('sec');
+    const memMsg = document.getElementById('memMsg');
+
+    let firstCard = null, secondCard = null, lockBoard = false;
+    let matchedPairs = 0, moves = 0, seconds = 0, memTimer = null, started = false;
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
     }
 
-    document.getElementById('startGame').addEventListener('click', () => {
-      clearInterval(timer);
-      score = 0; timeLeft = 15; playing = true;
-      scoreEl.textContent = score;
-      timeEl.textContent = timeLeft;
-      moveTarget();
-      timer = setInterval(() => {
-        timeLeft--;
-        timeEl.textContent = timeLeft;
-        if (timeLeft <= 0) {
-          clearInterval(timer);
-          playing = false;
-        }
-      }, 1000);
-    });
+    function initMemory() {
+      clearInterval(memTimer);
+      firstCard = null; secondCard = null; lockBoard = false;
+      matchedPairs = 0; moves = 0; seconds = 0; started = false;
+      pairsEl.textContent = '0/6';
+      movesEl.textContent = '0';
+      secEl.textContent = '0';
+      memMsg.textContent = 'Encuentra las 6 parejas de Miraculous.';
+      memGrid.innerHTML = '';
 
-    target.addEventListener('click', () => {
-      if (!playing) return;
-      score++;
-      scoreEl.textContent = score;
-      moveTarget();
-    });
+      const deck = shuffle([...characters, ...characters]);
+      deck.forEach(char => {
+        const card = document.createElement('div');
+        card.className = 'mem-card';
+        card.dataset.id = char.id;
+        card.innerHTML = `<span class="face">${char.emoji}</span><span class="name">${char.name}</span>`;
+        card.addEventListener('click', () => flipCard(card));
+        memGrid.appendChild(card);
+      });
+    }
+
+    function flipCard(card) {
+      if (lockBoard || card === firstCard || card.classList.contains('matched')) return;
+      if (!started) {
+        started = true;
+        memTimer = setInterval(() => {
+          seconds++;
+          secEl.textContent = seconds;
+        }, 1000);
+      }
+      card.classList.add('revealed');
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+      secondCard = card;
+      moves++;
+      movesEl.textContent = moves;
+      lockBoard = true;
+
+      if (firstCard.dataset.id === secondCard.dataset.id) {
+        firstCard.classList.add('matched');
+        secondCard.classList.add('matched');
+        matchedPairs++;
+        pairsEl.textContent = `${matchedPairs}/6`;
+        resetTurn();
+        if (matchedPairs === characters.length) {
+          clearInterval(memTimer);
+          memMsg.textContent = `¡Ganaste en ${moves} intentos y ${seconds}s!`;
+        }
+      } else {
+        setTimeout(() => {
+          firstCard.classList.remove('revealed');
+          secondCard.classList.remove('revealed');
+          resetTurn();
+        }, 750);
+      }
+    }
+
+    function resetTurn() {
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+    }
+
+    document.getElementById('resetMem').addEventListener('click', initMemory);
+    initMemory();
 
     const ytPlayer = document.getElementById('ytPlayer');
     document.querySelectorAll('.ep-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
         ytPlayer.src = 'https://www.youtube.com/embed/' + btn.dataset.vid;
       });
     });
