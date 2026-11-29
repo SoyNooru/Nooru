@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nooru — Bot de WhatsApp</title>
+  <title>Nooru Bot</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
 
@@ -12,7 +12,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 15%, #3d1c7d 0%, #1b0b38 55%, #0c041a 100%);
+      background: radial-gradient(circle at 20% 20%, #371973 0%, #170930 55%, #0b0418 100%);
       color: #f7f2ff;
       padding: 20px;
       overflow-x: hidden;
@@ -28,19 +28,17 @@
       opacity: 0;
     }
 
-    #sweep-overlay.active {
-      opacity: 1;
-    }
+    #sweep-overlay.active { opacity: 1; }
 
     .sweep-wave {
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, transparent 0%, rgba(168, 85, 247, 0.32) 45%, rgba(236, 72, 153, 0.25) 55%, transparent 100%);
+      background: linear-gradient(90deg, transparent 0%, rgba(168, 85, 247, 0.3) 45%, rgba(236, 72, 153, 0.24) 55%, transparent 100%);
       transform: translateX(-110%);
     }
 
     #sweep-overlay.active .sweep-wave {
-      animation: waveSweep 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: waveSweep 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes waveSweep {
@@ -50,232 +48,273 @@
 
     .sweep-butterfly {
       position: absolute;
-      font-size: 30px;
-      filter: drop-shadow(0 0 12px rgba(216, 180, 254, 0.9));
+      font-size: 28px;
+      filter: drop-shadow(0 0 10px rgba(216, 180, 254, 0.85));
       transform: translateX(-15vw);
     }
 
     #sweep-overlay.active .sweep-butterfly {
-      animation: butterflySweep var(--dur, 0.72s) cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards;
+      animation: butterflySweep var(--dur, 0.7s) cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards;
     }
 
     @keyframes butterflySweep {
-      0% {
-        transform: translateX(-15vw) translateY(0) scale(0.7) rotate(-15deg);
-        opacity: 0;
-      }
-      20% {
-        opacity: 1;
-      }
-      50% {
-        transform: translateX(50vw) translateY(-18px) scale(1.15) rotate(14deg);
-        opacity: 1;
-      }
-      85% {
-        opacity: 1;
-      }
-      100% {
-        transform: translateX(115vw) translateY(10px) scale(0.9) rotate(-10deg);
-        opacity: 0;
-      }
+      0% { transform: translateX(-15vw) translateY(0) scale(0.75) rotate(-14deg); opacity: 0; }
+      20% { opacity: 1; }
+      50% { transform: translateX(50vw) translateY(-16px) scale(1.12) rotate(12deg); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(115vw) translateY(10px) scale(0.9) rotate(-10deg); opacity: 0; }
     }
 
-    /* Tarjeta principal */
-    .card {
+    /* Layout principal: menú izquierdo + contenido derecho amplio */
+    .shell {
       position: relative;
       z-index: 2;
-      background: rgba(27, 13, 56, 0.88);
-      border: 1px solid rgba(216, 180, 254, 0.35);
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      max-width: 920px;
+      width: 100%;
+      min-height: 480px;
+      background: rgba(24, 11, 50, 0.88);
+      border: 1px solid rgba(216, 180, 254, 0.28);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(14px);
-      border-radius: 28px;
-      padding: 30px 22px;
-      max-width: 450px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
-    .view {
-      display: none;
-      animation: viewIn 0.32s ease;
+    .sidebar {
+      background: rgba(11, 4, 24, 0.62);
+      border-right: 1px solid rgba(216, 180, 254, 0.16);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .view.active {
+    .brand-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #fff;
+      padding: 4px 10px 14px;
+      border-bottom: 1px solid rgba(216, 180, 254, 0.14);
+      margin-bottom: 4px;
+    }
+
+    .brand-sub {
       display: block;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #c4b5fd;
+      margin-top: 3px;
     }
 
-    @keyframes viewIn {
-      from { opacity: 0; transform: translateX(14px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-
-    .avatar-wrap {
-      width: 104px;
-      height: 104px;
-      margin: 0 auto 14px;
-      border-radius: 50%;
-      padding: 4px;
-      background: linear-gradient(135deg, #c084fc, #9333ea, #ec4899);
-      box-shadow: 0 0 30px rgba(168, 85, 247, 0.65);
-      animation: floatAvatar 3s ease-in-out infinite;
-    }
-
-    @keyframes floatAvatar {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-7px); }
-    }
-
-    .avatar-img {
+    .nav-btn {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-      background: #f5efff;
-      display: block;
-    }
-
-    h1 { font-size: 2rem; margin-bottom: 4px; }
-    .subtitle { color: #e2ceff; font-size: 0.93rem; margin-bottom: 18px; line-height: 1.4; }
-
-    .cmd-list {
       text-align: left;
-      background: rgba(10, 4, 24, 0.45);
-      border: 1px solid rgba(216, 180, 254, 0.18);
-      border-radius: 20px;
-      padding: 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #e2d4ff;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(168, 85, 247, 0.16);
+      color: #fff;
+      transform: translateX(3px);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.42), rgba(236, 72, 153, 0.28));
+      border-color: rgba(216, 180, 254, 0.4);
+      color: #fff;
+    }
+
+    .soon-pill {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(236, 72, 153, 0.22);
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      color: #fbcfe8;
+      white-space: nowrap;
+    }
+
+    .content {
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .section {
+      display: none;
+      animation: fadePanel 0.28s ease;
+    }
+
+    .section.active { display: block; }
+
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section h2 {
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+    }
+
+    .lead {
+      color: #dfd0ff;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
       margin-bottom: 18px;
     }
 
-    .cmd-list h2 {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 1.1px;
-      color: #d8b4fe;
-      margin-bottom: 10px;
-    }
-
-    .cmd-btn {
-      width: 100%;
+    .cmd-item {
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 13px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      border: 1px solid rgba(216, 180, 254, 0.18);
+      border-radius: 14px;
+      padding: 12px 14px;
       color: #f7f2ff;
+      text-align: left;
+      cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      text-align: left;
+      gap: 8px;
       transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
     }
 
-    .cmd-btn:last-child { margin-bottom: 0; }
-
-    .cmd-btn:hover {
-      transform: translateX(4px);
-      background: rgba(168, 85, 247, 0.16);
-      border-color: rgba(216, 180, 254, 0.3);
+    .cmd-item:hover {
+      transform: translateY(-2px);
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(216, 180, 254, 0.38);
     }
 
-    .cmd-title { font-weight: 600; font-size: 0.92rem; }
-    .cmd-sub { font-size: 0.72rem; color: #f9a8d4; display: block; margin-top: 2px; }
+    .cmd-label { font-weight: 700; font-size: 0.92rem; display: block; }
+    .cmd-hint { font-size: 0.75rem; color: #f9a8d4; margin-top: 2px; display: block; }
 
-    .cmd-tag {
+    .cmd-code {
       font-family: monospace;
       background: rgba(168, 85, 247, 0.32);
       border: 1px solid rgba(216, 180, 254, 0.32);
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 8px;
       font-size: 0.82rem;
       font-weight: 700;
       white-space: nowrap;
     }
 
+    .detail-box {
+      background: rgba(10, 4, 24, 0.52);
+      border: 1px solid rgba(216, 180, 254, 0.24);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(216, 180, 254, 0.32);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .back-btn:hover { background: rgba(168, 85, 247, 0.28); }
+
+    .detail-p {
+      font-size: 0.93rem;
+      line-height: 1.55;
+      color: #f3e8ff;
+      margin-bottom: 10px;
+    }
+
+    .detail-p:last-child { margin-bottom: 0; }
+    .detail-p strong { color: #f9a8d4; }
+
+    code {
+      background: rgba(168, 85, 247, 0.3);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #fff;
+    }
+
     .wa-btn {
-      display: block;
-      width: 100%;
-      padding: 14px 18px;
+      display: inline-block;
+      padding: 13px 20px;
       background: linear-gradient(135deg, #25D366, #16a34a);
       color: #06180d;
       font-weight: 800;
-      font-size: 1.03rem;
+      font-size: 0.98rem;
       text-decoration: none;
-      border-radius: 15px;
-      box-shadow: 0 10px 26px rgba(37, 211, 102, 0.38);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.36);
       transition: transform 0.18s ease;
     }
 
     .wa-btn:hover { transform: translateY(-2px); }
 
-    /* Vista individual del comando */
-    .detail-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-      gap: 10px;
-    }
-
-    .back-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(216, 180, 254, 0.3);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: background 0.18s ease, transform 0.18s ease;
-    }
-
-    .back-btn:hover {
-      background: rgba(168, 85, 247, 0.25);
-      transform: translateX(-2px);
-    }
-
-    .detail-tag {
-      font-family: monospace;
-      background: rgba(236, 72, 153, 0.25);
-      border: 1px solid rgba(244, 114, 182, 0.45);
-      color: #fbcfe8;
-      padding: 5px 10px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 0.85rem;
-    }
-
-    .detail-box {
-      text-align: left;
+    .soon-card {
       background: rgba(10, 4, 24, 0.5);
-      border: 1px solid rgba(216, 180, 254, 0.22);
-      border-radius: 20px;
-      padding: 18px 16px;
-      margin-bottom: 18px;
+      border: 1px dashed rgba(244, 114, 182, 0.45);
+      border-radius: 18px;
+      padding: 24px 20px;
     }
 
-    .detail-box h2 {
-      font-size: 1.35rem;
-      margin-bottom: 12px;
-      color: #fff;
+    .soon-card h3 {
+      font-size: 1.15rem;
+      color: #fbcfe8;
+      margin-bottom: 8px;
     }
 
-    .detail-step {
-      margin-bottom: 12px;
+    .soon-card p {
       font-size: 0.9rem;
+      color: #e9d5ff;
       line-height: 1.5;
-      color: #f3e8ff;
     }
 
-    .detail-step:last-child { margin-bottom: 0; }
-    .detail-step strong { color: #f9a8d4; }
-
-    code {
-      background: rgba(168, 85, 247, 0.28);
-      padding: 2px 6px;
-      border-radius: 6px;
-      color: #fff;
+    @media (max-width: 720px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid rgba(216, 180, 254, 0.16);
+        padding: 16px;
+      }
+      .cmd-grid { grid-template-columns: 1fr; }
+      .content { padding: 20px 16px; }
     }
   </style>
 </head>
@@ -284,135 +323,165 @@
     <div class="sweep-wave"></div>
   </div>
 
-  <main class="card">
-    <!-- VISTA PRINCIPAL -->
-    <section class="view active" id="view-home">
-      <div class="avatar-wrap">
-        <img
-          src="nooru.jpg"
-          alt="Nooru"
-          class="avatar-img"
-          onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;font-size:46px;display:flex;align-items:center;justify-content:center;width:100%;height:100%;&quot;>🦋</span>';"
-        >
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand-title">
+        Nooru Bot
+        <span class="brand-sub">Asistente en WhatsApp</span>
       </div>
 
-      <h1>Nooru</h1>
-      <p class="subtitle">Bot de WhatsApp • IA, stickers y descargas</p>
+      <button class="nav-btn active" type="button" data-nav="home">
+        <span>Inicio</span>
+      </button>
 
-      <div class="cmd-list">
-        <h2>Toca una función para ver cómo funciona</h2>
+      <button class="nav-btn" type="button" data-nav="functions">
+        <span>Funciones</span>
+      </button>
 
-        <button class="cmd-btn" type="button" data-key="ia">
-          <div>
-            <span class="cmd-title">Chat con IA</span>
-            <span class="cmd-sub">Ver guía y uso</span>
-          </div>
-          <span class="cmd-tag">Directo</span>
-        </button>
+      <button class="nav-btn" type="button" data-nav="social">
+        <span>Redes sociales</span>
+        <span class="soon-pill">Próximamente</span>
+      </button>
+    </aside>
 
-        <button class="cmd-btn" type="button" data-key="s">
-          <div>
-            <span class="cmd-title">Sticker estático</span>
-            <span class="cmd-sub">Ver guía y uso</span>
-          </div>
-          <span class="cmd-tag">!s</span>
-        </button>
+    <main class="content">
+      <!-- INICIO -->
+      <section class="section active" id="sec-home">
+        <h2>Nooru Bot</h2>
+        <p class="lead">
+          Conéctate a Nooru en WhatsApp para conversar con inteligencia artificial, crear stickers estáticos, animados o con audio y descargar videos de TikTok sin marca de agua.
+        </p>
 
-        <button class="cmd-btn" type="button" data-key="ss">
-          <div>
-            <span class="cmd-title">Sticker animado</span>
-            <span class="cmd-sub">Ver guía y uso</span>
-          </div>
-          <span class="cmd-tag">!ss</span>
-        </button>
+        <a class="wa-btn" href="https://wa.me/573506300186?text=Hola%20Nooru%20!menu" target="_blank" rel="noopener noreferrer">
+          Abrir chat con Nooru en WhatsApp
+        </a>
+      </section>
 
-        <button class="cmd-btn" type="button" data-key="sa">
-          <div>
-            <span class="cmd-title">Sticker con audio</span>
-            <span class="cmd-sub">Ver guía y uso</span>
-          </div>
-          <span class="cmd-tag">!sa</span>
-        </button>
+      <!-- FUNCIONES -->
+      <section class="section" id="sec-functions">
+        <h2>Funciones del bot</h2>
+        <p class="lead">Selecciona una función para ver el barrido de mariposas y cómo se utiliza.</p>
 
-        <button class="cmd-btn" type="button" data-key="tt">
-          <div>
-            <span class="cmd-title">TikTok sin marca</span>
-            <span class="cmd-sub">Ver guía y uso</span>
-          </div>
-          <span class="cmd-tag">!tt [link]</span>
-        </button>
-      </div>
+        <div class="cmd-grid">
+          <button class="cmd-item" type="button" data-key="ia">
+            <div>
+              <span class="cmd-label">Chat con IA</span>
+              <span class="cmd-hint">Ver cómo se usa</span>
+            </div>
+            <span class="cmd-code">Directo</span>
+          </button>
 
-      <a class="wa-btn" href="https://wa.me/573506300186?text=Hola%20Nooru%20!menu" target="_blank" rel="noopener noreferrer">
-        Hablar con Nooru en WhatsApp
-      </a>
-    </section>
+          <button class="cmd-item" type="button" data-key="s">
+            <div>
+              <span class="cmd-label">Sticker estático</span>
+              <span class="cmd-hint">Ver cómo se usa</span>
+            </div>
+            <span class="cmd-code">!s</span>
+          </button>
 
-    <!-- VISTA DE DETALLE (SOLO LA FUNCIÓN ELEGIDA) -->
-    <section class="view" id="view-detail">
-      <div class="detail-header">
-        <button class="back-btn" id="backBtn" type="button">← Volver</button>
-        <span class="detail-tag" id="detailTag">!sa</span>
-      </div>
+          <button class="cmd-item" type="button" data-key="ss">
+            <div>
+              <span class="cmd-label">Sticker animado</span>
+              <span class="cmd-hint">Ver cómo se usa</span>
+            </div>
+            <span class="cmd-code">!ss</span>
+          </button>
 
-      <div class="detail-box">
-        <h2 id="detailTitle">Sticker con audio</h2>
-        <p class="detail-step" id="detailHow"></p>
-        <p class="detail-step" id="detailUse"></p>
-      </div>
+          <button class="cmd-item" type="button" data-key="sa">
+            <div>
+              <span class="cmd-label">Sticker con audio</span>
+              <span class="cmd-hint">Ver cómo se usa</span>
+            </div>
+            <span class="cmd-code">!sa</span>
+          </button>
 
-      <a class="wa-btn" href="https://wa.me/573506300186?text=Hola%20Nooru%20!menu" target="_blank" rel="noopener noreferrer">
-        Probar en WhatsApp
-      </a>
-    </section>
-  </main>
+          <button class="cmd-item" type="button" data-key="tt">
+            <div>
+              <span class="cmd-label">TikTok sin marca</span>
+              <span class="cmd-hint">Ver cómo se usa</span>
+            </div>
+            <span class="cmd-code">!tt [link]</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- DETALLE DE FUNCIÓN -->
+      <section class="section" id="sec-detail">
+        <div class="detail-top">
+          <button class="back-btn" id="backToFunctions" type="button">← Volver a funciones</button>
+          <span class="cmd-code" id="detailCode">!sa</span>
+        </div>
+
+        <div class="detail-box">
+          <h2 id="detailName">Sticker con audio</h2>
+          <p class="detail-p" id="detailHow"></p>
+          <p class="detail-p" id="detailUse"></p>
+        </div>
+
+        <a class="wa-btn" href="https://wa.me/573506300186?text=Hola%20Nooru%20!menu" target="_blank" rel="noopener noreferrer">
+          Probar en WhatsApp
+        </a>
+      </section>
+
+      <!-- REDES SOCIALES (PRÓXIMAMENTE) -->
+      <section class="section" id="sec-social">
+        <h2>Redes sociales</h2>
+        <p class="lead">Espacio reservado para los canales y perfiles oficiales de Nooru Bot.</p>
+
+        <div class="soon-card">
+          <h3>Próximamente</h3>
+          <p>Aún no hay redes sociales vinculadas en esta sección. Cuando estén listas se habilitarán aquí.</p>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script>
     const guides = {
       ia: {
-        title: 'Chat con IA',
-        tag: 'Mensaje directo',
-        how: '<strong>Cómo usarlo:</strong> Escríbeme un mensaje normal en el chat privado, o mencióname / responde a un mensaje mío dentro de un grupo.',
+        name: 'Chat con IA',
+        code: 'Directo',
+        how: '<strong>Cómo usarlo:</strong> Escribe un mensaje normal al chat privado de Nooru, o menciónalo / responde a su mensaje dentro de un grupo.',
         use: '<strong>Uso:</strong> Conversar, resolver dudas, pedir ideas o hacer consultas rápidas con respuesta automática.'
       },
       s: {
-        title: 'Sticker estático',
-        tag: '!s',
+        name: 'Sticker estático',
+        code: '!s',
         how: '<strong>Cómo usarlo:</strong> Envía una imagen al chat o responde a una foto escribiendo <code>!s</code>.',
-        use: '<strong>Uso:</strong> Transformar cualquier imagen en un sticker normal listo para usar en WhatsApp.'
+        use: '<strong>Uso:</strong> Convertir cualquier foto en un sticker normal de WhatsApp.'
       },
       ss: {
-        title: 'Sticker animado',
-        tag: '!ss',
+        name: 'Sticker animado',
+        code: '!ss',
         how: '<strong>Cómo usarlo:</strong> Envía un video o GIF corto (o responde a uno) con el comando <code>!ss</code>.',
-        use: '<strong>Uso:</strong> Crear stickers en movimiento sin sonido.'
+        use: '<strong>Uso:</strong> Crear stickers en movimiento sin audio.'
       },
       sa: {
-        title: 'Sticker con audio',
-        tag: '!sa',
+        name: 'Sticker con audio',
+        code: '!sa',
         how: '<strong>Cómo usarlo:</strong> Envía un video o clip corto (o responde a uno) escribiendo <code>!sa</code>.',
-        use: '<strong>Uso:</strong> Generar stickers animados que conservan el audio.'
+        use: '<strong>Uso:</strong> Generar stickers animados conservando el audio.'
       },
       tt: {
-        title: 'TikTok sin marca',
-        tag: '!tt [link]',
+        name: 'TikTok sin marca',
+        code: '!tt [link]',
         how: '<strong>Cómo usarlo:</strong> Escribe <code>!tt</code> seguido del enlace del video de TikTok.',
         use: '<strong>Uso:</strong> Descargar el video de TikTok limpio, sin marca de agua, directo en el chat.'
       }
     };
 
     const overlay = document.getElementById('sweep-overlay');
-    const viewHome = document.getElementById('view-home');
-    const viewDetail = document.getElementById('view-detail');
-    const detailTitle = document.getElementById('detailTitle');
-    const detailTag = document.getElementById('detailTag');
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const sections = document.querySelectorAll('.section');
+    const detailName = document.getElementById('detailName');
+    const detailCode = document.getElementById('detailCode');
     const detailHow = document.getElementById('detailHow');
     const detailUse = document.getElementById('detailUse');
-    const backBtn = document.getElementById('backBtn');
+    const backToFunctions = document.getElementById('backToFunctions');
 
-    function createSweepButterflies() {
+    function buildButterflies() {
       overlay.querySelectorAll('.sweep-butterfly').forEach(el => el.remove());
-      const rows = [14, 28, 42, 58, 72, 84];
+      const rows = [15, 30, 45, 60, 75, 86];
       rows.forEach((topPct, idx) => {
         for (let k = 0; k < 2; k++) {
           const b = document.createElement('span');
@@ -420,48 +489,54 @@
           b.textContent = '🦋';
           b.style.top = (topPct + (k === 0 ? -3 : 4)) + '%';
           b.style.fontSize = (24 + ((idx + k) % 3) * 6) + 'px';
-          b.style.setProperty('--delay', ((idx * 0.045) + (k * 0.09)).toFixed(2) + 's');
-          b.style.setProperty('--dur', (0.65 + ((idx % 3) * 0.08)).toFixed(2) + 's');
+          b.style.setProperty('--delay', ((idx * 0.04) + (k * 0.08)).toFixed(2) + 's');
+          b.style.setProperty('--dur', (0.62 + ((idx % 3) * 0.08)).toFixed(2) + 's');
           overlay.appendChild(b);
         }
       });
     }
 
-    function runSweep(onSwap) {
-      createSweepButterflies();
+    function triggerSweep(callback) {
+      buildButterflies();
       overlay.classList.remove('active');
       void overlay.offsetWidth;
       overlay.classList.add('active');
 
-      setTimeout(() => {
-        onSwap();
-      }, 260);
-
-      setTimeout(() => {
-        overlay.classList.remove('active');
-      }, 950);
+      setTimeout(callback, 240);
+      setTimeout(() => overlay.classList.remove('active'), 920);
     }
 
-    document.querySelectorAll('.cmd-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const info = guides[btn.dataset.key];
-        if (!info) return;
+    function showSection(id, activeNav) {
+      sections.forEach(sec => sec.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      navBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.nav === activeNav));
+    }
 
-        runSweep(() => {
-          detailTitle.textContent = info.title;
-          detailTag.textContent = info.tag;
+    navBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.nav;
+        const map = { home: 'sec-home', functions: 'sec-functions', social: 'sec-social' };
+        showSection(map[target], target);
+      });
+    });
+
+    document.querySelectorAll('.cmd-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const info = guides[item.dataset.key];
+        if (!info) return;
+        triggerSweep(() => {
+          detailName.textContent = info.name;
+          detailCode.textContent = info.code;
           detailHow.innerHTML = info.how;
           detailUse.innerHTML = info.use;
-          viewHome.classList.remove('active');
-          viewDetail.classList.add('active');
+          showSection('sec-detail', 'functions');
         });
       });
     });
 
-    backBtn.addEventListener('click', () => {
-      runSweep(() => {
-        viewDetail.classList.remove('active');
-        viewHome.classList.add('active');
+    backToFunctions.addEventListener('click', () => {
+      triggerSweep(() => {
+        showSection('sec-functions', 'functions');
       });
     });
   </script>
