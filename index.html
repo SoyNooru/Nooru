@@ -12,104 +12,220 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #120926 0%, #2a1254 45%, #160a2e 100%);
-      background-size: 220% 220%;
-      animation: bgShift 9s ease infinite;
+      background: linear-gradient(135deg, #120926 0%, #2e145c 50%, #160a2e 100%);
+      background-size: 200% 200%;
+      animation: bgShift 8s ease infinite;
       color: #f6f1ff;
       padding: 20px;
-      overflow-x: hidden;
     }
 
     @keyframes bgShift {
-      0% { background-position: 0% 50%; }
+      0%, 100% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    /* Partículas flotantes tipo burbujas/mariposas */
-    .orb {
-      position: fixed;
-      border-radius: 50%;
-      pointer-events: none;
-      filter: blur(2px);
-      opacity: 0.35;
-      animation: orbFloat linear infinite;
-    }
-    .orb.o1 { width: 14px; height: 14px; background: #c084fc; left: 12%; top: 85%; animation-duration: 11s; }
-    .orb.o2 { width: 20px; height: 20px; background: #f472b6; left: 82%; top: 90%; animation-duration: 14s; animation-delay: -3s; }
-    .orb.o3 { width: 10px; height: 10px; background: #38bdf8; left: 28%; top: 95%; animation-duration: 9s; animation-delay: -6s; }
-    .orb.o4 { width: 16px; height: 16px; background: #a855f7; left: 70%; top: 88%; animation-duration: 12s; animation-delay: -8s; }
-
-    @keyframes orbFloat {
-      0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
-      20% { opacity: 0.45; }
-      80% { opacity: 0.45; }
-      100% { transform: translateY(-105vh) translateX(25px) scale(1.2); opacity: 0; }
     }
 
     .card {
-      position: relative;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(216, 180, 254, 0.32);
-      backdrop-filter: blur(16px);
-      border-radius: 28px;
-      padding: 34px 24px;
-      max-width: 460px;
+      background: rgba(25, 14, 48, 0.85);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      border-radius: 26px;
+      padding: 32px 24px;
+      max-width: 450px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      animation: stickerPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: popIn 0.5s ease-out;
     }
 
-    @keyframes stickerPop {
-      0% { opacity: 0; transform: scale(0.75) rotate(-3deg); }
-      70% { transform: scale(1.03) rotate(1deg); }
-      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    @keyframes popIn {
+      from { transform: scale(0.92); }
+      to { transform: scale(1); }
     }
 
-    /* Avatar con animación tipo sticker animado */
     .avatar {
-      width: 92px;
-      height: 92px;
+      width: 88px;
+      height: 88px;
       margin: 0 auto 14px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #9333ea, #ec4899, #8b5cf6);
-      background-size: 200% 200%;
+      background: linear-gradient(135deg, #9333ea, #ec4899);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 42px;
       cursor: pointer;
-      box-shadow: 0 0 30px rgba(168, 85, 247, 0.65);
-      animation: stickerBounce 2.6s ease-in-out infinite, gradMove 4s ease infinite;
-      user-select: none;
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.6);
+      animation: bounce 2.5s ease-in-out infinite;
     }
 
-    .avatar:hover, .avatar.spin {
-      animation: stickerWiggle 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .avatar:hover {
+      animation: wiggle 0.6s ease;
     }
 
-    @keyframes stickerBounce {
-      0%, 100% { transform: translateY(0) scale(1, 1); }
-      50% { transform: translateY(-10px) scale(1.04, 0.96); }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
     }
 
-    @keyframes stickerWiggle {
-      0% { transform: scale(1) rotate(0deg); }
-      25% { transform: scale(1.18, 0.88) rotate(-14deg); }
-      55% { transform: scale(0.92, 1.14) rotate(14deg); }
-      80% { transform: scale(1.06, 0.96) rotate(-6deg); }
-      100% { transform: scale(1) rotate(0deg); }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-14deg) scale(1.12); }
+      75% { transform: rotate(14deg) scale(1.12); }
     }
 
-    @keyframes gradMove {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-
-    h1 { font-size: 2.05rem; margin-bottom: 4px; letter-spacing: 0.5px; }
-    .subtitle { color: #e2d4ff; font-size: 0.95rem; margin-bottom: 20px; line-height: 1.4; }
+    h1 { font-size: 2rem; margin-bottom: 4px; }
+    .subtitle { color: #d8b4fe; font-size: 0.95rem; margin-bottom: 20px; }
 
     .commands {
       text-align: left;
-      background: rgba(10, 5, 22, 0.4
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 18px;
+    }
+
+    .commands-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .commands-top h2 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      color: #c084fc;
+      letter-spacing: 1px;
+    }
+
+    .how-btn {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .how-btn:hover { transform: scale(1.07); }
+
+    .item {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .item:last-child { margin-bottom: 0; }
+    .item:hover { background: rgba(168, 85, 247, 0.18); transform: translateX(4px); }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      font-family: monospace;
+      background: rgba(168, 85, 247, 0.32);
+      border: 1px solid rgba(216, 180, 254, 0.3);
+      padding: 3px 8px;
+      border-radius: 7px;
+      color: #fff;
+      font-weight: bold;
+      font-size: 0.84rem;
+    }
+
+    .guide {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.83rem;
+      color: #e9d5ff;
+      line-height: 1.4;
+    }
+
+    .item.open .guide { display: block; }
+    .guide strong { color: #f472b6; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background: #25D366;
+      color: #06180d;
+      font-weight: 800;
+      font-size: 1.05rem;
+      text-decoration: none;
+      border-radius: 15px;
+      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45);
+      transition: transform 0.2s, filter 0.2s;
+    }
+
+    .btn:hover { transform: translateY(-2px) scale(1.02); filter: brightness(1.06); }
+    .footer { margin-top: 14px; font-size: 0.8rem; color: #b5a6dc; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="avatar" onclick="this.style.animation='wiggle 0.6s ease'">🦋</div>
+    <h1>Nooru</h1>
+    <p class="subtitle">Tu asistente inteligente y creador de stickers en WhatsApp</p>
+
+    <div class="commands">
+      <div class="commands-top">
+        <h2>Comandos</h2>
+        <button class="how-btn" id="allBtn" type="button">¿Cómo funciona?</button>
+      </div>
+
+      <div class="item" onclick="this.classList.toggle('open')">
+        <div class="row"><span>Chat con IA</span><span class="tag">Escríbeme directo</span></div>
+        <div class="guide"><strong>Cómo usarlo:</strong> Escríbeme un mensaje normal en privado (o mencióname / responde a mi mensaje en un grupo). <strong>Uso:</strong> responder dudas, charlar o pedir ideas al instante.</div>
+      </div>
+
+      <div class="item" onclick="this.classList.toggle('open')">
+        <div class="row"><span>Sticker normal</span><span class="tag">!s</span></div>
+        <div class="guide"><strong>Cómo usarlo:</strong> Envía una imagen o responde a una foto escribiendo <code>!s</code>. <strong>Uso:</strong> convertir cualquier foto en sticker estático.</div>
+      </div>
+
+      <div class="item" onclick="this.classList.toggle('open')">
+        <div class="row"><span>Sticker animado</span><span class="tag">!ss</span></div>
+        <div class="guide"><strong>Cómo usarlo:</strong> Envía un video o GIF corto (o respóndelo) con <code>!ss</code>. <strong>Uso:</strong> crear stickers en movimiento sin audio.</div>
+      </div>
+
+      <div class="item" onclick="this.classList.toggle('open')">
+        <div class="row"><span>Sticker con audio</span><span class="tag">!sa</span></div>
+        <div class="guide"><strong>Cómo usarlo:</strong> Envía o responde a un video corto escribiendo <code>!sa</code>. <strong>Uso:</strong> hacer stickers animados que conservan sonido.</div>
+      </div>
+
+      <div class="item" onclick="this.classList.toggle('open')">
+        <div class="row"><span>TikTok sin marca</span><span class="tag">!tt [link]</span></div>
+        <div class="guide"><strong>Cómo usarlo:</strong> Escribe <code>!tt</code> seguido del link del video de TikTok. <strong>Uso:</strong> descargar el video limpio sin marca de agua.</div>
+      </div>
+    </div>
+
+    <a class="btn" href="https://wa.me/573506300186?text=Hola%20Nooru%20!menu" target="_blank" rel="noopener noreferrer">
+      Hablar con Nooru en WhatsApp
+    </a>
+
+    <p class="footer">Toca "¿Cómo funciona?" o cualquier comando para ver su uso</p>
+  </div>
+
+  <script>
+    const allBtn = document.getElementById('allBtn');
+    const items = document.querySelectorAll('.item');
+    allBtn.addEventListener('click', () => {
+      const openAny = Array.from(items).some(i => !i.classList.contains('open'));
+      items.forEach(i => i.classList.toggle('open', openAny));
+      allBtn.textContent = openAny ? 'Ocultar guía' : '¿Cómo funciona?';
+    });
+  </script>
+</body>
+</html>
