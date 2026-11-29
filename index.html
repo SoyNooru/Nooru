@@ -12,191 +12,104 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at top, #361f6b 0%, #160c2e 55%, #0c0719 100%);
-      color: #f4f0ff;
+      background: linear-gradient(135deg, #120926 0%, #2a1254 45%, #160a2e 100%);
+      background-size: 220% 220%;
+      animation: bgShift 9s ease infinite;
+      color: #f6f1ff;
       padding: 20px;
       overflow-x: hidden;
     }
 
-    body::before {
-      content: "";
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Partículas flotantes tipo burbujas/mariposas */
+    .orb {
       position: fixed;
-      width: 340px;
-      height: 340px;
       border-radius: 50%;
-      background: rgba(168, 85, 247, 0.22);
-      filter: blur(90px);
-      top: 10%;
-      left: 50%;
-      transform: translateX(-50%);
-      animation: glowPulse 5s ease-in-out infinite alternate;
       pointer-events: none;
+      filter: blur(2px);
+      opacity: 0.35;
+      animation: orbFloat linear infinite;
     }
+    .orb.o1 { width: 14px; height: 14px; background: #c084fc; left: 12%; top: 85%; animation-duration: 11s; }
+    .orb.o2 { width: 20px; height: 20px; background: #f472b6; left: 82%; top: 90%; animation-duration: 14s; animation-delay: -3s; }
+    .orb.o3 { width: 10px; height: 10px; background: #38bdf8; left: 28%; top: 95%; animation-duration: 9s; animation-delay: -6s; }
+    .orb.o4 { width: 16px; height: 16px; background: #a855f7; left: 70%; top: 88%; animation-duration: 12s; animation-delay: -8s; }
 
-    @keyframes glowPulse {
-      0% { transform: translateX(-50%) scale(0.92); opacity: 0.65; }
-      100% { transform: translateX(-50%) scale(1.12); opacity: 1; }
-    }
-
-    @keyframes cardEnter {
-      0% { opacity: 0; transform: translateY(26px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes floatButterfly {
-      0%, 100% { transform: translateY(0px) rotate(-3deg); }
-      50% { transform: translateY(-9px) rotate(4deg); }
-    }
-
-    @keyframes btnPulse {
-      0%, 100% { box-shadow: 0 8px 22px rgba(37, 211, 102, 0.35); }
-      50% { box-shadow: 0 10px 30px rgba(37, 211, 102, 0.62); }
+    @keyframes orbFloat {
+      0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+      20% { opacity: 0.45; }
+      80% { opacity: 0.45; }
+      100% { transform: translateY(-105vh) translateX(25px) scale(1.2); opacity: 0; }
     }
 
     .card {
       position: relative;
       background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(196, 156, 255, 0.28);
-      backdrop-filter: blur(14px);
-      border-radius: 26px;
-      padding: 36px 26px;
-      max-width: 440px;
+      border: 1px solid rgba(216, 180, 254, 0.32);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 34px 24px;
+      max-width: 460px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
-      animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: stickerPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
+    @keyframes stickerPop {
+      0% { opacity: 0; transform: scale(0.75) rotate(-3deg); }
+      70% { transform: scale(1.03) rotate(1deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    /* Avatar con animación tipo sticker animado */
     .avatar {
-      width: 88px;
-      height: 88px;
-      margin: 0 auto 16px;
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 14px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #9333ea, #ec4899);
+      background: linear-gradient(135deg, #9333ea, #ec4899, #8b5cf6);
+      background-size: 200% 200%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 40px;
-      box-shadow: 0 0 28px rgba(168, 85, 247, 0.55);
-      animation: floatButterfly 3.2s ease-in-out infinite;
+      font-size: 42px;
       cursor: pointer;
-      transition: transform 0.25s ease;
+      box-shadow: 0 0 30px rgba(168, 85, 247, 0.65);
+      animation: stickerBounce 2.6s ease-in-out infinite, gradMove 4s ease infinite;
+      user-select: none;
     }
 
-    .avatar:hover {
-      transform: scale(1.1) rotate(8deg);
+    .avatar:hover, .avatar.spin {
+      animation: stickerWiggle 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    h1 { font-size: 2rem; margin-bottom: 6px; letter-spacing: 0.5px; }
-    .subtitle { color: #d8c7ff; font-size: 0.95rem; margin-bottom: 24px; line-height: 1.4; }
+    @keyframes stickerBounce {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      50% { transform: translateY(-10px) scale(1.04, 0.96); }
+    }
+
+    @keyframes stickerWiggle {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.18, 0.88) rotate(-14deg); }
+      55% { transform: scale(0.92, 1.14) rotate(14deg); }
+      80% { transform: scale(1.06, 0.96) rotate(-6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes gradMove {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    h1 { font-size: 2.05rem; margin-bottom: 4px; letter-spacing: 0.5px; }
+    .subtitle { color: #e2d4ff; font-size: 0.95rem; margin-bottom: 20px; line-height: 1.4; }
 
     .commands {
       text-align: left;
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 18px;
-      padding: 16px 18px;
-      margin-bottom: 26px;
-      font-size: 0.92rem;
-    }
-
-    .commands h2 {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      color: #c084fc;
-      margin-bottom: 12px;
-      letter-spacing: 1.2px;
-    }
-
-    .commands li {
-      list-style: none;
-      margin-bottom: 8px;
-      padding: 6px 8px;
-      border-radius: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      transition: transform 0.18s ease, background 0.18s ease;
-    }
-
-    .commands li:last-child { margin-bottom: 0; }
-
-    .commands li:hover {
-      background: rgba(168, 85, 247, 0.16);
-      transform: translateX(4px);
-    }
-
-    .cmd {
-      font-family: monospace;
-      background: rgba(168, 85, 247, 0.28);
-      border: 1px solid rgba(216, 180, 254, 0.25);
-      padding: 3px 9px;
-      border-radius: 8px;
-      color: #f3e8ff;
-      font-weight: bold;
-      transition: transform 0.18s ease, background 0.18s ease;
-    }
-
-    .commands li:hover .cmd {
-      transform: scale(1.06);
-      background: rgba(236, 72, 153, 0.35);
-    }
-
-    .btn {
-      display: inline-block;
-      width: 100%;
-      padding: 15px 20px;
-      background: linear-gradient(135deg, #25D366, #1eb858);
-      color: #07190e;
-      font-weight: 800;
-      font-size: 1.05rem;
-      text-decoration: none;
-      border-radius: 15px;
-      transition: transform 0.18s ease, filter 0.18s ease;
-      animation: btnPulse 2.4s ease-in-out infinite;
-    }
-
-    .btn:hover {
-      transform: translateY(-3px) scale(1.015);
-      filter: brightness(1.06);
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .footer { margin-top: 18px; font-size: 0.8rem; color: #9c8ec7; }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="avatar" title="¡Hola!">🦋</div>
-    <h1>Nooru</h1>
-    <p class="subtitle">Tu asistente inteligente y creador de stickers en WhatsApp</p>
-
-    <div class="commands">
-      <h2>¿Qué puedo hacer?</h2>
-      <ul>
-        <li><span>Chat con IA</span> <span class="cmd">Escríbeme directo</span></li>
-        <li><span>Sticker normal</span> <span class="cmd">!s</span></li>
-        <li><span>Sticker animado</span> <span class="cmd">!ss</span></li>
-        <li><span>Sticker con audio</span> <span class="cmd">!sa</span></li>
-        <li><span>TikTok sin marca</span> <span class="cmd">!tt [link]</span></li>
-      </ul>
-    </div>
-
-    <a class="btn" href="https://wa.me/573506300186?text=Hola%20Nooru%20!menu" target="_blank" rel="noopener noreferrer">
-      Hablar con Nooru en WhatsApp
-    </a>
-
-    <p class="footer">Disponible 24/7 • Respuesta automática</p>
-  </div>
-</body>
-</html>
+      background: rgba(10, 5, 22, 0.4
