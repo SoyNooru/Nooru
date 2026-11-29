@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nooru Bot — Asistente en WhatsApp</title>
+  <title>Nooru — Bot, Minijuego y Episodios</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
 
@@ -16,7 +16,7 @@
       background-size: 200% 200%;
       animation: bgShift 8s ease infinite;
       color: #f6f1ff;
-      padding: 20px;
+      padding: 18px;
     }
 
     @keyframes bgShift {
@@ -25,206 +25,255 @@
     }
 
     .card {
-      background: rgba(25, 14, 48, 0.85);
+      background: rgba(25, 14, 48, 0.88);
       border: 1px solid rgba(216, 180, 254, 0.35);
       border-radius: 26px;
-      padding: 32px 24px;
-      max-width: 450px;
+      padding: 26px 20px;
+      max-width: 520px;
       width: 100%;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      animation: popIn 0.5s ease-out;
     }
 
-    @keyframes popIn {
-      from { transform: scale(0.92); }
-      to { transform: scale(1); }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
     .avatar {
-      width: 88px;
-      height: 88px;
-      margin: 0 auto 14px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       background: linear-gradient(135deg, #9333ea, #ec4899);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 42px;
-      cursor: pointer;
-      box-shadow: 0 0 25px rgba(168, 85, 247, 0.6);
-      animation: bounce 2.5s ease-in-out infinite;
-    }
-
-    .avatar:hover {
-      animation: wiggle 0.6s ease;
+      font-size: 30px;
+      animation: bounce 2.4s ease-in-out infinite;
     }
 
     @keyframes bounce {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-9px); }
+      50% { transform: translateY(-6px); }
     }
 
-    @keyframes wiggle {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      25% { transform: rotate(-14deg) scale(1.12); }
-      75% { transform: rotate(14deg) scale(1.12); }
-    }
+    h1 { font-size: 1.7rem; text-align: left; }
+    .sub { font-size: 0.85rem; color: #d8b4fe; text-align: left; }
 
-    h1 { font-size: 2rem; margin-bottom: 4px; }
-    .subtitle { color: #d8b4fe; font-size: 0.95rem; margin-bottom: 20px; }
-
-    .commands {
-      text-align: left;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 18px;
-      padding: 15px;
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-bottom: 18px;
     }
 
-    .commands-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 8px;
-    }
-
-    .commands-top h2 {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      color: #c084fc;
-      letter-spacing: 1px;
-    }
-
-    .how-btn {
-      background: linear-gradient(135deg, #a855f7, #ec4899);
-      color: #fff;
-      border: none;
-      border-radius: 20px;
-      padding: 6px 13px;
-      font-size: 0.8rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.2s;
-    }
-
-    .how-btn:hover { transform: scale(1.07); }
-
-    .item {
-      background: rgba(255, 255, 255, 0.04);
+    .tab-btn {
+      padding: 10px 8px;
       border-radius: 12px;
-      margin-bottom: 8px;
-      padding: 9px 11px;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.2s;
-    }
-
-    .item:last-child { margin-bottom: 0; }
-    .item:hover { background: rgba(168, 85, 247, 0.18); transform: translateX(4px); }
-
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tag {
-      font-family: monospace;
-      background: rgba(168, 85, 247, 0.32);
-      border: 1px solid rgba(216, 180, 254, 0.3);
-      padding: 3px 8px;
-      border-radius: 7px;
-      color: #fff;
-      font-weight: bold;
-      font-size: 0.84rem;
-    }
-
-    .guide {
-      display: none;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      font-size: 0.83rem;
+      border: 1px solid rgba(216, 180, 254, 0.25);
+      background: rgba(255, 255, 255, 0.05);
       color: #e9d5ff;
-      line-height: 1.4;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
     }
 
-    .item.open .guide { display: block; }
-    .guide strong { color: #f472b6; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #9333ea, #ec4899);
+      color: #fff;
+      border-color: transparent;
+    }
 
-    .btn {
+    .panel { display: none; text-align: left; }
+    .panel.active { display: block; }
+
+    .btn-wa {
       display: block;
       width: 100%;
-      padding: 15px;
+      padding: 14px;
+      margin-top: 14px;
       background: #25D366;
       color: #06180d;
       font-weight: 800;
-      font-size: 1.05rem;
+      text-align: center;
       text-decoration: none;
-      border-radius: 15px;
-      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45);
-      transition: transform 0.2s, filter 0.2s;
+      border-radius: 14px;
     }
 
-    .btn:hover { transform: translateY(-2px) scale(1.02); filter: brightness(1.06); }
-    .footer { margin-top: 14px; font-size: 0.8rem; color: #b5a6dc; }
+    /* Minijuego */
+    .game-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(216, 180, 254, 0.25);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .target {
+      position: absolute;
+      font-size: 34px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s;
+    }
+
+    .small-btn {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 10px;
+      background: #a855f7;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Episodios */
+    .ep-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ep-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(216, 180, 254, 0.3);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .video-box {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .video-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="avatar" onclick="this.style.animation='wiggle 0.6s ease'">🦋</div>
-    <h1>Nooru</h1>
-    <p class="subtitle">Tu asistente inteligente y creador de stickers en WhatsApp</p>
-
-    <div class="commands">
-      <div class="commands-top">
-        <h2>Comandos</h2>
-        <button class="how-btn" id="allBtn" type="button">¿Cómo funciona?</button>
-      </div>
-
-      <div class="item" onclick="this.classList.toggle('open')">
-        <div class="row"><span>Chat con IA</span><span class="tag">Escríbeme directo</span></div>
-        <div class="guide"><strong>Cómo usarlo:</strong> Escríbeme un mensaje normal en privado (o mencióname / responde a mi mensaje en un grupo). <strong>Uso:</strong> responder dudas, charlar o pedir ideas al instante.</div>
-      </div>
-
-      <div class="item" onclick="this.classList.toggle('open')">
-        <div class="row"><span>Sticker normal</span><span class="tag">!s</span></div>
-        <div class="guide"><strong>Cómo usarlo:</strong> Envía una imagen o responde a una foto escribiendo <code>!s</code>. <strong>Uso:</strong> convertir cualquier foto en sticker estático.</div>
-      </div>
-
-      <div class="item" onclick="this.classList.toggle('open')">
-        <div class="row"><span>Sticker animado</span><span class="tag">!ss</span></div>
-        <div class="guide"><strong>Cómo usarlo:</strong> Envía un video o GIF corto (o respóndelo) con <code>!ss</code>. <strong>Uso:</strong> crear stickers en movimiento sin audio.</div>
-      </div>
-
-      <div class="item" onclick="this.classList.toggle('open')">
-        <div class="row"><span>Sticker con audio</span><span class="tag">!sa</span></div>
-        <div class="guide"><strong>Cómo usarlo:</strong> Envía o responde a un video corto escribiendo <code>!sa</code>. <strong>Uso:</strong> hacer stickers animados que conservan sonido.</div>
-      </div>
-
-      <div class="item" onclick="this.classList.toggle('open')">
-        <div class="row"><span>TikTok sin marca</span><span class="tag">!tt [link]</span></div>
-        <div class="guide"><strong>Cómo usarlo:</strong> Escribe <code>!tt</code> seguido del link del video de TikTok. <strong>Uso:</strong> descargar el video limpio sin marca de agua.</div>
+    <div class="top-bar">
+      <div class="avatar">🦋</div>
+      <div>
+        <h1>Nooru</h1>
+        <p class="sub">Bot de WhatsApp • Minijuegos • Episodios</p>
       </div>
     </div>
 
-    <a class="btn" href="https://wa.me/573506300186?text=Hola%20Nooru%20!menu" target="_blank" rel="noopener noreferrer">
-      Hablar con Nooru en WhatsApp
-    </a>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="bot">Bot</button>
+      <button class="tab-btn" data-tab="game">Minijuego</button>
+      <button class="tab-btn" data-tab="eps">Episodios</button>
+    </div>
 
-    <p class="footer">Toca "¿Cómo funciona?" o cualquier comando para ver su uso</p>
+    <div class="panel active" id="panel-bot">
+      <p style="font-size:0.92rem; line-height:1.45; color:#e9d5ff;">
+        Comandos principales: <b>!s</b> (sticker), <b>!ss</b> (animado), <b>!sa</b> (con audio), <b>!tt [link]</b> (TikTok sin marca) o escríbeme directo para hablar con IA.
+      </p>
+      <a class="btn-wa" href="https://wa.me/573506300186?text=Hola%20Nooru%20!menu" target="_blank" rel="noopener noreferrer">
+        Hablar con Nooru en WhatsApp
+      </a>
+    </div>
+
+    <div class="panel" id="panel-game">
+      <div class="game-hud">
+        <span>Puntos: <b id="score">0</b> | Tiempo: <b id="time">15</b>s</span>
+        <button class="small-btn" id="startGame" type="button">Jugar</button>
+      </div>
+      <div class="arena" id="arena">
+        <span class="target" id="target" style="left:45%; top:40%;">🦋</span>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-eps">
+      <div class="ep-buttons">
+        <button class="ep-btn" data-vid="ID_EPISODIO_1">Episodio 1</button>
+        <button class="ep-btn" data-vid="ID_EPISODIO_2">Episodio 2</button>
+      </div>
+      <div class="video-box">
+        <iframe id="ytPlayer" src="https://www.youtube.com/embed/ID_EPISODIO_1" allowfullscreen></iframe>
+      </div>
+    </div>
   </div>
 
   <script>
-    const allBtn = document.getElementById('allBtn');
-    const items = document.querySelectorAll('.item');
-    allBtn.addEventListener('click', () => {
-      const openAny = Array.from(items).some(i => !i.classList.contains('open'));
-      items.forEach(i => i.classList.toggle('open', openAny));
-      allBtn.textContent = openAny ? 'Ocultar guía' : '¿Cómo funciona?';
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    let score = 0, timeLeft = 15, timer = null, playing = false;
+    const scoreEl = document.getElementById('score');
+    const timeEl = document.getElementById('time');
+    const target = document.getElementById('target');
+    const arena = document.getElementById('arena');
+
+    function moveTarget() {
+      const maxX = arena.clientWidth - 44;
+      const maxY = arena.clientHeight - 44;
+      target.style.left = Math.max(0, Math.floor(Math.random() * maxX)) + 'px';
+      target.style.top = Math.max(0, Math.floor(Math.random() * maxY)) + 'px';
+    }
+
+    document.getElementById('startGame').addEventListener('click', () => {
+      clearInterval(timer);
+      score = 0; timeLeft = 15; playing = true;
+      scoreEl.textContent = score;
+      timeEl.textContent = timeLeft;
+      moveTarget();
+      timer = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          playing = false;
+        }
+      }, 1000);
+    });
+
+    target.addEventListener('click', () => {
+      if (!playing) return;
+      score++;
+      scoreEl.textContent = score;
+      moveTarget();
+    });
+
+    const ytPlayer = document.getElementById('ytPlayer');
+    document.querySelectorAll('.ep-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ytPlayer.src = 'https://www.youtube.com/embed/' + btn.dataset.vid;
+      });
     });
   </script>
 </body>
